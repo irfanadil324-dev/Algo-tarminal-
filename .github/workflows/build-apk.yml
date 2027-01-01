@@ -6,10 +6,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
-        run: |
-          unzip -o AlgoTerminal-Android-v0.2.zip
-          ls -la
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,8 +13,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
-      - run: gradle assembleDebug --stacktrace
+      - name: Build APK
+        run: |
+          unzip -o AlgoTerminal-Android-v0.2.zip
+          echo "Files after unzip:"
+          ls -la
+          find . -maxdepth 4 -name "settings.gradle*" -o -maxdepth 4 -name "build.gradle*"
+          APP_DIR=$(find . -type d -name app | head -n 1)
+          echo "App folder found at: $APP_DIR"
+          PROJECT_DIR=$(dirname "$APP_DIR")
+          echo "Project folder is: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --stacktrace
+          find . -name "*.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: AlgoTerminal-v0.1-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: AlgoTerminal-debug-apk
+          path: "**/*.apk"
